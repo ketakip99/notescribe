@@ -6,6 +6,7 @@ choose an instrument, view the detected notes, play them back, copy them, or
 download them as a MIDI file.
 
 Try the live app at <https://notescribe-one.vercel.app>.
+You can try playing the demo tune with timestamp at 25 seconds.
 
 ## Using Notescribe
 

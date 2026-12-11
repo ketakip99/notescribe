@@ -1,0 +1,16 @@
+export const runtime = 'nodejs';
+export const maxDuration = 300;
+
+// Forwards the audio clip to the Demucs service in /separator and returns vocals.wav
+export async function POST(req: Request) {
+  const url = process.env.SEPARATOR_URL || 'http://127.0.0.1:8000/separate';
+  try {
+    const form = await req.formData();
+    if (!(form.get('file') instanceof File)) return new Response('An audio file is required', { status: 400 });
+    const upstream = await fetch(url, { method: 'POST', body: form });
+    if (!upstream.ok) return new Response('Separation failed', { status: 502 });
+    return new Response(upstream.body, { headers: { 'content-type': 'audio/wav' } });
+  } catch {
+    return new Response('The local vocal separation service is not running', { status: 503 });
+  }
+}

@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+coverage/
+.env*
+!.env.example
+.DS_Store
+*.log
+
+# Local Python environment and model/download caches
+separator/.venv/
+__pycache__/
+*.py[cod]
+.cache/
+hf_cache/
+
+# User audio and bundled copyrighted demo tracks
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.flac

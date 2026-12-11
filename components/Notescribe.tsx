@@ -31,6 +31,15 @@ export default function Notescribe() {
   const actxRef = useRef<AudioContext | null>(null);
   const songRef = useRef<AudioBuffer | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
+  const playbackRef = useRef<Set<OscillatorNode>>(new Set());
+  const analysisRef = useRef(0);
+
+  function stopPlayback() {
+    playbackRef.current.forEach((oscillator) => {
+      try { oscillator.stop(); } catch { /* already stopped */ }
+    });
+    playbackRef.current.clear();
+  }
 
   const actx = () => (actxRef.current ??= new AudioContext());
 
@@ -44,9 +53,13 @@ export default function Notescribe() {
       setFileName('iktara.mp3');
       songRef.current = audio;
       setFrom(demoStart);
-      await run(audio, 'off', demoStart, false);
+      setStatus('Demo tune loaded. Set your options, then click Get notes.');
     } catch {
-      await run(makeDemo(actx()), 'off', 0, false);
+      const audio = makeDemo(actx());
+      setFileName('generated demo');
+      songRef.current = audio;
+      setFrom(0);
+      setStatus('Demo tune loaded. Set your options, then click Get notes.');
     }
   }
 
@@ -56,6 +69,7 @@ export default function Notescribe() {
   };
 
   async function run(full: AudioBuffer, mode: Sep, start: number, withLyrics: boolean) {
+    const analysisId = analysisRef.current;
     try {
       const maxSeconds = mode === 'spleeter' ? 20 : 60;
       const win = sliceBuffer(full, start, maxSeconds); // Spleeter is capped to keep the free backend responsive
@@ -63,8 +77,10 @@ export default function Notescribe() {
       if (mode === 'quick') { setStatus('Emphasising the vocal range…'); voice = await quickVocals(win); }
       if (mode === 'server') { setStatus('Separating vocals with Demucs (can take a minute)…'); voice = await separateOnServer(win, actx(), 'demucs'); }
       if (mode === 'spleeter') { setStatus('Separating vocals with Spleeter (up to 20 seconds; can take a minute)…'); voice = await separateOnServer(win, actx(), 'spleeter'); }
+      if (analysisId !== analysisRef.current) return;
       setStatus('Listening for notes…');
       let n = await analyzeBuffer(voice, setProgress);
+      if (analysisId !== analysisRef.current) return;
       setProgress(null);
       if (withLyrics && n.length) n = attachWords(n, await transcribe(voice, setStatus));
       finish(n);
@@ -82,7 +98,7 @@ export default function Notescribe() {
       setStatus('Decoding audio…');
       songRef.current = await actx().decodeAudioData(await file.arrayBuffer());
       setFileName(file.name);
-      run(songRef.current, sep, from, lyrics);
+      setStatus('Audio loaded. Set your options, then click Get notes.');
     } catch {
       setStatus('Could not read that audio. Try MP3, WAV, M4A or OGG.');
     }
@@ -133,9 +149,12 @@ export default function Notescribe() {
     o.connect(g).connect(c.destination);
     o.start(at);
     o.stop(at + dur + 0.02);
+    playbackRef.current.add(o);
+    o.addEventListener('ended', () => playbackRef.current.delete(o), { once: true });
   }
 
   function play() {
+    stopPlayback();
     const c = actx();
     c.resume();
     const t0 = c.currentTime + 0.1;
@@ -143,11 +162,22 @@ export default function Notescribe() {
   }
 
   function playNote(n: Item, i: number) {
+    stopPlayback();
     const c = actx();
     c.resume();
     tone(n.midi, c.currentTime + 0.02, Math.min(Math.max(n.dur, 0.3), 1.5));
     setFlash(i);
     setTimeout(() => setFlash((f) => (f === i ? null : f)), 300);
+  }
+
+  function getNotes() {
+    stopPlayback();
+    analysisRef.current += 1;
+    if (!songRef.current) {
+      setStatus('Choose an audio file or try the demo tune first.');
+      return;
+    }
+    run(songRef.current, sep, from, lyrics);
   }
 
   async function copy() {
@@ -182,7 +212,7 @@ export default function Notescribe() {
           <ol className="mt-1 list-decimal space-y-0.5 pl-5">
             <li>Choose an audio file, or click <b>Try a demo tune</b>.</li>
             <li>Set <b>Start at (s)</b> before analysing. For the bundled Iktara demo, the recommended timestamp is <b>25 seconds</b>.</li>
-            <li>After changing the timestamp for an uploaded file, click <b>Re-analyse</b> to analyse from that point.</li>
+            <li>Choose your options and timestamp, then click <b>Get notes</b> to start analysis. Changing the timestamp does not analyse until you press the button.</li>
           </ol>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -218,7 +248,7 @@ export default function Notescribe() {
             <input type="checkbox" className="size-5 accent-violet-600" checked={lyrics} onChange={(e) => setLyrics(e.target.checked)} />
             Transcribe words from the audio
           </label>
-          {songRef.current && <button className="btn" onClick={() => run(songRef.current!, sep, from, lyrics)}>Re-analyse {fileName}</button>}
+          <button className="btn bg-[#c9e8ff]" onClick={getNotes}>Get notes</button>
         </div>
 
         {progress != null && (

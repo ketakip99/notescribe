@@ -6,7 +6,7 @@ choose an instrument, view the detected notes, play them back, copy them, or
 download them as a MIDI file.
 
 Try the live app at <https://notescribe-one.vercel.app>.
-You can try playing the demo tune with timestamp at 25 seconds.
+The bundled Iktara demo starts at the recommended timestamp of 25 seconds.
 
 ## Using Notescribe
 
@@ -17,10 +17,15 @@ You can try playing the demo tune with timestamp at 25 seconds.
    - **Song, quick vocal filter** for a fast browser-based approximation.
    - **Song, AI vocal separation** for the best vocal-isolation result.
    - **Song, Spleeter separation** to compare an experimental alternative model.
-3. Select your instrument and optionally choose a starting time.
-4. Click **Transcribe words from the audio** if you also want optional lyric
+3. Set **Start at (s)** before analysing. The bundled Iktara demo starts at 25
+   seconds by default.
+4. Select your instrument and optionally choose a different starting time.
+5. Click **Transcribe words from the audio** if you also want optional lyric
    transcription.
-5. Review the notes, play them back, copy them, or download a MIDI file.
+6. Review the notes, play them back, copy them, or download a MIDI file.
+
+When you change the timestamp after uploading a file, click **Re-analyse** so
+Notescribe runs the analysis from the new position.
 
 The demo tune is the project owner's `iktara.mp3` file when that file is
 included in the deployment. Otherwise, the app uses its built-in generated

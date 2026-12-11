@@ -8,6 +8,7 @@ import { toMidiFile } from '../lib/midi';
 import Staff from './Staff';
 
 type Sep = 'off' | 'quick' | 'server' | 'spleeter';
+const DEMO_START_SECONDS = 25;
 const SEPS: { id: Sep; label: string; hint: string }[] = [
   { id: 'off', label: 'Single melody', hint: 'A solo voice or instrument' },
   { id: 'quick', label: 'Song, quick vocal filter', hint: 'In your browser, approximate' },
@@ -34,6 +35,7 @@ export default function Notescribe() {
   const actx = () => (actxRef.current ??= new AudioContext());
 
   async function runDemo() {
+    const demoStart = DEMO_START_SECONDS;
     try {
       setStatus('Loading the demo tune…');
       const response = await fetch('/iktara.mp3');
@@ -41,7 +43,8 @@ export default function Notescribe() {
       const audio = await actx().decodeAudioData(await response.arrayBuffer());
       setFileName('iktara.mp3');
       songRef.current = audio;
-      await run(audio, 'off', 0, false);
+      setFrom(demoStart);
+      await run(audio, 'off', demoStart, false);
     } catch {
       await run(makeDemo(actx()), 'off', 0, false);
     }
@@ -173,6 +176,14 @@ export default function Notescribe() {
       <p className="mb-7 max-w-prose text-lg text-mute">Upload a song or hum a tune. We pick out the singing, find the notes and rewrite them for your instrument.</p>
 
       <section className="card">
+        <div className="mb-5 rounded-xl border-[2.5px] border-ink bg-[#fffdf5] p-3.5 text-sm leading-relaxed">
+          <b className="block text-base">How to use</b>
+          <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+            <li>Choose an audio file, or click <b>Try a demo tune</b>.</li>
+            <li>Set <b>Start at (s)</b> before analysing. For the bundled Iktara demo, the recommended timestamp is <b>25 seconds</b>.</li>
+            <li>After changing the timestamp for an uploaded file, click <b>Re-analyse</b> to analyse from that point.</li>
+          </ol>
+        </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button className="btn bg-[#ff8e8e]" onClick={() => fileRef.current?.click()}>Upload audio</button>
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={onFile} />

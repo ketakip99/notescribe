@@ -58,7 +58,13 @@ export async function separateOnServer(ab: AudioBuffer, actx: AudioContext, engi
   const res = await fetch('/api/separate', { method: 'POST', body: fd });
   if (!res.ok) {
     const detail = await res.text();
-    throw new Error(res.status === 503 ? 'AI vocal separation is unavailable. The backend may be waking up; try again in a minute.' : res.status === 501 ? 'Vocal separation server is not configured (set SEPARATOR_URL).' : detail || 'Vocal separation failed.');
+    const looksLikeGatewayError = /<html|<title>502|FUNCTION_PAYLOAD_TOO_LARGE|Bad Gateway/i.test(detail);
+    const message = looksLikeGatewayError && engine === 'spleeter'
+      ? 'Spleeter timed out on the free backend. Try a shorter clip or use Demucs.'
+      : res.status === 503 ? 'AI vocal separation is unavailable. The backend may be waking up; try again in a minute.'
+      : res.status === 501 ? 'Vocal separation server is not configured (set SEPARATOR_URL).'
+      : detail || 'Vocal separation failed.';
+    throw new Error(message);
   }
   return actx.decodeAudioData(await res.arrayBuffer());
 }

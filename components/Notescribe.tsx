@@ -57,11 +57,12 @@ export default function Notescribe() {
 
   async function run(full: AudioBuffer, mode: Sep, start: number, withLyrics: boolean) {
     try {
-      const win = sliceBuffer(full, start, 60); // analyse up to 60s from the chosen start
+      const maxSeconds = mode === 'spleeter' ? 20 : 60;
+      const win = sliceBuffer(full, start, maxSeconds); // Spleeter is capped to keep the free backend responsive
       let voice = win;
       if (mode === 'quick') { setStatus('Emphasising the vocal range…'); voice = await quickVocals(win); }
       if (mode === 'server') { setStatus('Separating vocals with Demucs (can take a minute)…'); voice = await separateOnServer(win, actx(), 'demucs'); }
-      if (mode === 'spleeter') { setStatus('Separating vocals with Spleeter (can take a minute)…'); voice = await separateOnServer(win, actx(), 'spleeter'); }
+      if (mode === 'spleeter') { setStatus('Separating vocals with Spleeter (up to 20 seconds; can take a minute)…'); voice = await separateOnServer(win, actx(), 'spleeter'); }
       setStatus('Listening for notes…');
       let n = await analyzeBuffer(voice, setProgress);
       setProgress(null);

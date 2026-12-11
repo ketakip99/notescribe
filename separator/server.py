@@ -9,6 +9,7 @@ from fastapi import FastAPI, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 app = FastAPI()
+spleeter_model = None
 
 @app.get("/health")
 async def health():
@@ -19,9 +20,12 @@ def find_vocals(folder: pathlib.Path):
 
 
 def run_spleeter(src: pathlib.Path, output: pathlib.Path):
+    global spleeter_model
     from spleeter.separator import Separator
 
-    Separator("spleeter:2stems").separate_to_file(
+    if spleeter_model is None:
+        spleeter_model = Separator("spleeter:2stems")
+    spleeter_model.separate_to_file(
         str(src), str(output), codec="wav", synchronous=True
     )
 

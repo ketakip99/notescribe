@@ -39,9 +39,10 @@ export function encodeWav(ab: AudioBuffer): ArrayBuffer {
 }
 
 // Real source separation (Demucs) via the Next.js route -> Python service
-export async function separateOnServer(ab: AudioBuffer, actx: AudioContext): Promise<AudioBuffer> {
+export async function separateOnServer(ab: AudioBuffer, actx: AudioContext, engine: 'demucs' | 'spleeter' = 'demucs'): Promise<AudioBuffer> {
   const fd = new FormData();
   fd.append('file', new Blob([encodeWav(ab)], { type: 'audio/wav' }), 'clip.wav');
+  fd.append('engine', engine);
   const res = await fetch('/api/separate', { method: 'POST', body: fd });
   if (!res.ok) {
     const detail = await res.text();

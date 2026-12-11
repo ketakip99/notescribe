@@ -16,6 +16,7 @@ You can try playing the demo tune with timestamp at 25 seconds.
    - **Single melody** for a solo voice or instrument.
    - **Song, quick vocal filter** for a fast browser-based approximation.
    - **Song, AI vocal separation** for the best vocal-isolation result.
+   - **Song, Spleeter separation** to compare an experimental alternative model.
 3. Select your instrument and optionally choose a starting time.
 4. Click **Transcribe words from the audio** if you also want optional lyric
    transcription.
@@ -71,6 +72,8 @@ different service URL.
   range. It is approximate and runs in the browser.
 - **Song, AI vocal separation** sends up to 60 seconds of audio to the local
   Demucs service and analyses its vocal stem.
+- **Song, Spleeter separation** sends up to 60 seconds of audio to the same
+  backend using Spleeter's two-stem model for comparison.
 - **Transcribe words from the audio** downloads `Xenova/whisper-tiny.en` on
   first use and runs it in the browser. Whisper is a speech model, so sung words
   can be inaccurate, especially outside English.
@@ -80,7 +83,13 @@ example, improved sung-lyric recognition), an evaluation set, and comparison of
 existing models or signal-processing approaches which are in currently under development. Fine-tuning is optional, not
 needed to run Notescribe. 
 
-`public/iktara.mp3` is downloaded from open source mp3.pm website.
+`public/iktara.mp3` is the owner-provided demo recording included with this
+prototype.
+
+Spleeter is an experimental comparison model. It may sound better or worse
+than Demucs depending on the recording. The backend uses Python 3.11 because
+Spleeter's TensorFlow dependencies are not compatible with Render's default
+Python 3.14.
 
 ## MIDI
 

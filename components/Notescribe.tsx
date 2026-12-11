@@ -7,11 +7,12 @@ import { transcribe, attachWords } from '../lib/lyrics';
 import { toMidiFile } from '../lib/midi';
 import Staff from './Staff';
 
-type Sep = 'off' | 'quick' | 'server';
+type Sep = 'off' | 'quick' | 'server' | 'spleeter';
 const SEPS: { id: Sep; label: string; hint: string }[] = [
   { id: 'off', label: 'Single melody', hint: 'A solo voice or instrument' },
   { id: 'quick', label: 'Song, quick vocal filter', hint: 'In your browser, approximate' },
   { id: 'server', label: 'Song, AI vocal separation', hint: 'Demucs on your server, best results' },
+  { id: 'spleeter', label: 'Song, Spleeter separation', hint: 'Experimental alternative model' },
 ];
 
 export default function Notescribe() {
@@ -56,7 +57,8 @@ export default function Notescribe() {
       const win = sliceBuffer(full, start, 60); // analyse up to 60s from the chosen start
       let voice = win;
       if (mode === 'quick') { setStatus('Emphasising the vocal range…'); voice = await quickVocals(win); }
-      if (mode === 'server') { setStatus('Separating vocals (can take a minute)…'); voice = await separateOnServer(win, actx()); }
+      if (mode === 'server') { setStatus('Separating vocals with Demucs (can take a minute)…'); voice = await separateOnServer(win, actx(), 'demucs'); }
+      if (mode === 'spleeter') { setStatus('Separating vocals with Spleeter (can take a minute)…'); voice = await separateOnServer(win, actx(), 'spleeter'); }
       setStatus('Listening for notes…');
       let n = await analyzeBuffer(voice, setProgress);
       setProgress(null);
@@ -180,7 +182,7 @@ export default function Notescribe() {
 
         <fieldset className="mt-5">
           <legend className="mb-2 font-semibold">What are you uploading?</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {SEPS.map((s) => (
               <label key={s.id} className={`cursor-pointer rounded-xl border-[2.5px] border-ink p-3 ${sep === s.id ? 'bg-[#e9e2ff] shadow-[3px_3px_0_var(--color-ink)]' : 'bg-white'}`}>
                 <input type="radio" name="sep" className="sr-only" checked={sep === s.id} onChange={() => setSep(s.id)} />

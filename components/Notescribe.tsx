@@ -32,6 +32,20 @@ export default function Notescribe() {
 
   const actx = () => (actxRef.current ??= new AudioContext());
 
+  async function runDemo() {
+    try {
+      setStatus('Loading the demo tune…');
+      const response = await fetch('/iktara.mp3');
+      if (!response.ok) throw new Error('No bundled demo audio');
+      const audio = await actx().decodeAudioData(await response.arrayBuffer());
+      setFileName('iktara.mp3');
+      songRef.current = audio;
+      await run(audio, 'off', 0, false);
+    } catch {
+      await run(makeDemo(actx()), 'off', 0, false);
+    }
+  }
+
   const finish = (n: Note[]) => {
     setNotes(n);
     setStatus(n.length ? `${n.length} notes found.` : 'No clear notes found. Try another start time, or the AI vocal separation.');
@@ -161,7 +175,7 @@ export default function Notescribe() {
           <button className="btn bg-[#ff8e8e]" onClick={() => fileRef.current?.click()}>Upload audio</button>
           <input ref={fileRef} type="file" accept="audio/*" hidden onChange={onFile} />
           <button className={`btn ${recording ? 'bg-[#ff5c5c] text-white' : 'bg-[#7ee8c7]'}`} onClick={toggleMic}>{recording ? 'Stop recording' : 'Record from mic'}</button>
-          <button className="btn bg-[#ffe066]" onClick={() => run(makeDemo(actx()), 'off', 0, false)}>Try a demo tune</button>
+          <button className="btn bg-[#ffe066]" onClick={runDemo}>Try a demo tune</button>
         </div>
 
         <fieldset className="mt-5">

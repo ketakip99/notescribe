@@ -1,9 +1,31 @@
 # Notescribe
 
-Notescribe turns a recording or a song into notes for your instrument. It can
-analyse a solo melody, apply a quick vocal filter in the browser, or use the
-pretrained Demucs model for AI vocal separation. Notescribe also has optional
-on-device lyric transcription with Whisper Tiny English.
+Notescribe helps you turn a song, a hummed melody, or a recording into musical
+notes for your instrument. You can upload audio, record from your microphone,
+choose an instrument, view the detected notes, play them back, copy them, or
+download them as a MIDI file.
+
+Try the live app at <https://notescribe-one.vercel.app>.
+
+## Using Notescribe
+
+1. Open the app and choose **Upload audio**, **Record from mic**, or **Try a
+   demo tune**.
+2. Choose what you are analysing:
+   - **Single melody** for a solo voice or instrument.
+   - **Song, quick vocal filter** for a fast browser-based approximation.
+   - **Song, AI vocal separation** for the best vocal-isolation result.
+3. Select your instrument and optionally choose a starting time.
+4. Click **Transcribe words from the audio** if you also want optional lyric
+   transcription.
+5. Review the notes, play them back, copy them, or download a MIDI file.
+
+The demo tune is the project owner's `iktara.mp3` file when that file is
+included in the deployment. Otherwise, the app uses its built-in generated
+demo tune.
+
+Microphone access requires HTTPS or localhost. Audio analysis is limited to 60
+seconds from the selected starting time.
 
 ## Requirements
 
@@ -38,10 +60,8 @@ npm run dev
 Open <http://localhost:3000>. The first Demucs use may download model weights
 and take a while. The “Song, AI vocal separation” option requires the Python
 setup above; the other modes run without it. The service starts on
-`127.0.0.1:8000`. Set `SEPARATOR_URL` only if you want Next.js to use a different
-service URL.
-
-Microphone access requires HTTPS or localhost.
+`127.0.0.1:8000`. Set `SEPARATOR_URL` only if you want Next.js to use a
+different service URL.
 
 ## Deploy the prototype
 
@@ -84,6 +104,32 @@ example, improved sung-lyric recognition), an evaluation set, and comparison of
 existing models or signal-processing approaches. Fine-tuning is optional, not
 needed to run Notescribe.
 
+## Deploying the app
+
+The live prototype uses two services:
+
+- **Vercel** hosts the Next.js frontend.
+- **Render** hosts the Python/FastAPI Demucs backend.
+
+GitHub Pages can host only the static frontend and cannot run the Next.js API
+proxy or Python/Demucs service required for AI vocal separation.
+
+For a new deployment, import the repository into Vercel using the repository
+root. Then create a Render Web Service with:
+
+- Root directory: `separator`
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn server:app --host 0.0.0.0 --port $PORT`
+
+Finally, add this Vercel production environment variable, replacing the URL:
+
+```text
+SEPARATOR_URL=https://YOUR-RENDER-SERVICE.onrender.com/separate
+```
+
+The free Render plan can sleep when unused, so the first AI request after a
+period of inactivity may take about a minute to start.
+
 ## Open source on GitHub
 
 The repository is licensed under MIT. To publish it, create an empty repository
@@ -99,10 +145,9 @@ git remote add origin https://github.com/YOUR-USERNAME/notescribe.git
 git push -u origin main
 ```
 
-The bundled `Iktara.mp3` and `KalHoNaHo.mp3` demo tracks are excluded from Git
-because they are copyrighted recordings. Add only audio you have permission to
-redistribute. Model weights are downloaded when needed and are not stored in
-the repository.
+Only add `public/iktara.mp3` if you own the recording or have permission to
+redistribute it. Keep other recordings and secrets out of Git. Model weights
+are downloaded when needed and are not stored in the repository.
 
 ## MIDI
 

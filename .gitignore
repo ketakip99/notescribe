@@ -20,3 +20,7 @@ hf_cache/
 *.m4a
 *.ogg
 *.flac
+
+# The owner-provided demo tune is intentionally bundled with the app.
+!public/
+!public/iktara.mp3

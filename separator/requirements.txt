@@ -1,4 +1,5 @@
 demucs
+numpy
 fastapi
 uvicorn
 python-multipart

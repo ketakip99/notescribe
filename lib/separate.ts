@@ -43,6 +43,9 @@ export async function separateOnServer(ab: AudioBuffer, actx: AudioContext): Pro
   const fd = new FormData();
   fd.append('file', new Blob([encodeWav(ab)], { type: 'audio/wav' }), 'clip.wav');
   const res = await fetch('/api/separate', { method: 'POST', body: fd });
-  if (!res.ok) throw new Error(res.status === 503 ? 'AI vocal separation is unavailable. Install the Python requirements and restart `npm run dev`.' : res.status === 501 ? 'Vocal separation server is not configured (set SEPARATOR_URL).' : 'Vocal separation failed.');
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(res.status === 503 ? 'AI vocal separation is unavailable. The backend may be waking up; try again in a minute.' : res.status === 501 ? 'Vocal separation server is not configured (set SEPARATOR_URL).' : detail || 'Vocal separation failed.');
+  }
   return actx.decodeAudioData(await res.arrayBuffer());
 }

@@ -63,30 +63,6 @@ setup above; the other modes run without it. The service starts on
 `127.0.0.1:8000`. Set `SEPARATOR_URL` only if you want Next.js to use a
 different service URL.
 
-## Deploy the prototype
-
-The recommended prototype deployment is:
-
-- **Frontend:** Vercel, using the repository root as the project root.
-- **AI backend:** Render, using the `separator/` directory as a Python web service.
-
-The repository includes [`render.yaml`](./render.yaml) with the Render service
-configuration. In Render, create the service from this repository or use the
-Blueprint flow. It runs `separator/server.py` with Uvicorn and exposes a health
-check at `/health`.
-
-After Render deploys, copy its service URL and add this environment variable in
-Vercel:
-
-```text
-SEPARATOR_URL=https://YOUR-RENDER-SERVICE.onrender.com/separate
-```
-
-The existing Next.js route forwards AI separation requests to that backend.
-The other analysis modes run in the browser. GitHub Pages cannot run the
-Next.js API route or the Python/Demucs service, so it is not suitable for the
-full feature set without additional frontend changes.
-
 ## Modes and models
 
 - **Single melody** analyses a solo voice or instrument.
@@ -98,56 +74,12 @@ full feature set without additional frontend changes.
   first use and runs it in the browser. Whisper is a speech model, so sung words
   can be inaccurate, especially outside English.
 
-The project uses pretrained models and does not currently include a model
-training pipeline. Better results would first require a defined target (for
+The project uses pretrained models. Better results would first require a defined target (for
 example, improved sung-lyric recognition), an evaluation set, and comparison of
-existing models or signal-processing approaches. Fine-tuning is optional, not
-needed to run Notescribe.
+existing models or signal-processing approaches which are in currently under development. Fine-tuning is optional, not
+needed to run Notescribe. 
 
-## Deploying the app
-
-The live prototype uses two services:
-
-- **Vercel** hosts the Next.js frontend.
-- **Render** hosts the Python/FastAPI Demucs backend.
-
-GitHub Pages can host only the static frontend and cannot run the Next.js API
-proxy or Python/Demucs service required for AI vocal separation.
-
-For a new deployment, import the repository into Vercel using the repository
-root. Then create a Render Web Service with:
-
-- Root directory: `separator`
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn server:app --host 0.0.0.0 --port $PORT`
-
-Finally, add this Vercel production environment variable, replacing the URL:
-
-```text
-SEPARATOR_URL=https://YOUR-RENDER-SERVICE.onrender.com/separate
-```
-
-The free Render plan can sleep when unused, so the first AI request after a
-period of inactivity may take about a minute to start.
-
-## Open source on GitHub
-
-The repository is licensed under MIT. To publish it, create an empty repository
-on GitHub, then run these commands from this folder (replace the URL with your
-repository URL):
-
-```sh
-git init
-git add .
-git commit -m "Initial open source release"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/notescribe.git
-git push -u origin main
-```
-
-Only add `public/iktara.mp3` if you own the recording or have permission to
-redistribute it. Keep other recordings and secrets out of Git. Model weights
-are downloaded when needed and are not stored in the repository.
+`public/iktara.mp3` is downloaded from open source mp3.pm website.
 
 ## MIDI
 

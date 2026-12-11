@@ -9,6 +9,7 @@ import Staff from './Staff';
 
 type Sep = 'off' | 'quick' | 'server' | 'spleeter';
 const DEMO_START_SECONDS = 25;
+const ANALYSIS_WINDOW_SECONDS = 60;
 const SEPS: { id: Sep; label: string; hint: string }[] = [
   { id: 'off', label: 'Single melody', hint: 'A solo voice or instrument' },
   { id: 'quick', label: 'Song, quick vocal filter', hint: 'In your browser, approximate' },
@@ -71,12 +72,11 @@ export default function Notescribe() {
   async function run(full: AudioBuffer, mode: Sep, start: number, withLyrics: boolean) {
     const analysisId = analysisRef.current;
     try {
-      const maxSeconds = mode === 'spleeter' ? 20 : 60;
-      const win = sliceBuffer(full, start, maxSeconds); // Spleeter is capped to keep the free backend responsive
+      const win = sliceBuffer(full, start, ANALYSIS_WINDOW_SECONDS); // Never send/analyse more than one minute
       let voice = win;
       if (mode === 'quick') { setStatus('Emphasising the vocal range…'); voice = await quickVocals(win); }
       if (mode === 'server') { setStatus('Separating vocals with Demucs (can take a minute)…'); voice = await separateOnServer(win, actx(), 'demucs'); }
-      if (mode === 'spleeter') { setStatus('Separating vocals with Spleeter (up to 20 seconds; can take a minute)…'); voice = await separateOnServer(win, actx(), 'spleeter'); }
+      if (mode === 'spleeter') { setStatus('Separating vocals with Spleeter (up to 60 seconds; can take a minute)…'); voice = await separateOnServer(win, actx(), 'spleeter'); }
       if (analysisId !== analysisRef.current) return;
       setStatus('Listening for notes…');
       let n = await analyzeBuffer(voice, setProgress);
@@ -212,7 +212,7 @@ export default function Notescribe() {
           <ol className="mt-1 list-decimal space-y-0.5 pl-5">
             <li>Choose an audio file, or click <b>Try a demo tune</b>.</li>
             <li>Set <b>Start at (s)</b> before analysing. For the bundled Iktara demo, the recommended timestamp is <b>25 seconds</b>.</li>
-            <li>Choose your options and timestamp, then click <b>Get notes</b> to start analysis. Changing the timestamp does not analyse until you press the button.</li>
+            <li>Choose your options and timestamp, then click <b>Get notes</b> to start analysis. Only 60 seconds from that timestamp are analysed; changing the timestamp does not analyse until you press the button.</li>
           </ol>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">

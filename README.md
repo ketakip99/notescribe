@@ -24,15 +24,16 @@ The bundled Iktara demo starts at the recommended timestamp of 25 seconds.
    transcription.
 6. Review the notes, play them back, copy them, or download a MIDI file.
 
-When you change the timestamp after uploading a file, click **Re-analyse** so
-Notescribe runs the analysis from the new position.
+After choosing the audio, options, and timestamp, click **Get notes** to start
+analysis. Changing the timestamp or options does not start analysis by itself.
 
 The demo tune is the project owner's `iktara.mp3` file when that file is
 included in the deployment. Otherwise, the app uses its built-in generated
 demo tune.
 
-Microphone access requires HTTPS or localhost. Audio analysis is limited to 60
-seconds from the selected starting time.
+Microphone access requires HTTPS or localhost. Every analysis mode is limited to
+the first 60 seconds from the selected starting time, even when the uploaded
+file is several minutes long.
 
 ## Requirements
 

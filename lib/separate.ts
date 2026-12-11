@@ -25,16 +25,28 @@ export function quickVocals(ab: AudioBuffer): Promise<AudioBuffer> {
   return off.startRendering();
 }
 
-// 16-bit mono WAV so the server gets a small, simple file
+// 16-bit mono, 16 kHz WAV so the Vercel function request stays below its
+// payload limit while retaining enough detail for vocal separation.
 export function encodeWav(ab: AudioBuffer): ArrayBuffer {
-  const n = ab.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const sampleRate = 16000;
+  const n = Math.max(1, Math.ceil(ab.duration * sampleRate));
+  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
   const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt ');
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, ab.sampleRate, true); v.setUint32(28, ab.sampleRate * 2, true);
+  v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
   v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
   const L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
-  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, (L[i] + R[i]) / 2)) * 32767, true);
+  const ratio = ab.sampleRate / sampleRate;
+  for (let i = 0; i < n; i++) {
+    const source = i * ratio;
+    const left = Math.min(L.length - 1, Math.floor(source));
+    const right = Math.min(L.length - 1, left + 1);
+    const mix = source - left;
+    const l = L[left] + (L[right] - L[left]) * mix;
+    const r = R[left] + (R[right] - R[left]) * mix;
+    v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, (l + r) / 2)) * 32767, true);
+  }
   return buf;
 }
 
